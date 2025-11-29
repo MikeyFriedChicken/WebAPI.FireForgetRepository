@@ -1,26 +1,57 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using MikeyFriedChicken.WebAPI.FireForgetRepository.Database;
 
-namespace MikeyFriedChicken.WebAPI.FireForgetRepository
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container
+builder.Services.AddControllers();
+
+// Configure DbContext with in-memory database
+builder.Services.AddDbContext<BloggingContext>(options =>
+    options.UseInMemoryDatabase("BloggingDatabase"));
+
+// Repository should be Scoped to align with DbContext lifetime
+builder.Services.AddScoped<IRepository, Repository>();
+
+// Fire-and-forget handler is Singleton as it manages its own scopes
+builder.Services.AddSingleton<IFireForgetRepositoryHandler, FireForgetRepositoryHandler>();
+
+// Add OpenAPI/Swagger documentation
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
 {
-    public class Program
+    config.PostProcess = document =>
     {
-        public static void Main(string[] args)
+        document.Info.Version = "v1";
+        document.Info.Title = "Fire and Forget Repository";
+        document.Info.Description = "Example project demonstrating correct patterns for running database commands on background threads in ASP.NET Core";
+        document.Info.Contact = new NSwag.OpenApiContact
         {
-            CreateHostBuilder(args).Build().Run();
-        }
+            Name = "Michael",
+            Email = string.Empty,
+        };
+        document.Info.License = new NSwag.OpenApiLicense
+        {
+            Name = "MIT",
+        };
+    };
+});
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
-    }
+var app = builder.Build();
+
+// Configure the HTTP request pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
 }
+
+app.UseRouting();
+app.UseAuthorization();
+app.MapControllers();
+
+// Enable Swagger UI
+app.UseOpenApi();
+app.UseSwaggerUi();
+app.UseReDoc();
+
+app.Run();

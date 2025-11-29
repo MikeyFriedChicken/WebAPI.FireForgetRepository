@@ -1,10 +1,6 @@
-﻿using System;
-using System.Threading.Tasks;
+namespace MikeyFriedChicken.WebAPI.FireForgetRepository.Database;
 
-namespace MikeyFriedChicken.WebAPI.FireForgetRepository.Database
+public interface IFireForgetRepositoryHandler
 {
-    public interface IFireForgetRepositoryHandler
-    {
-        void Execute(Func<IRepository, Task> databaseWork);
-    }
+    void Execute(Func<IRepository, CancellationToken, Task> databaseWork);
 }

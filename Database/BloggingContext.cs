@@ -1,16 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using MikeyFriedChicken.WebAPI.FireForgetRepository.Model;
 
-namespace MikeyFriedChicken.WebAPI.FireForgetRepository
-{
-    public class BloggingContext : DbContext
-    {
-        public DbSet<Blog> Blogs { get; set; }
-        public DbSet<BlogAudit> BlogAudits { get; set; }
+namespace MikeyFriedChicken.WebAPI.FireForgetRepository.Database;
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            optionsBuilder.UseInMemoryDatabase("BloggingDatabase");
-        }
+public class BloggingContext : DbContext
+{
+    public BloggingContext(DbContextOptions<BloggingContext> options)
+        : base(options)
+    {
     }
+
+    public DbSet<Blog> Blogs { get; set; } = null!;
+    public DbSet<BlogAudit> BlogAudits { get; set; } = null!;
 }
