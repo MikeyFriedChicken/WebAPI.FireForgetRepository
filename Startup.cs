@@ -21,7 +21,7 @@ namespace MikeyFriedChicken.WebAPI.FireForgetRepository
         {
             services.AddControllers();
             services.AddDbContext<BloggingContext>();
-            services.AddTransient<IRepository, Repository>();
+            services.AddScoped<IRepository, Repository>();
             services.AddTransient<IFireForgetRepositoryHandler, FireForgetRepositoryHandler>();
             services.AddSwagger();
         }
